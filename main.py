@@ -6,7 +6,7 @@ W,H = 720,720
 Field_Size = W/8
 screen = pygame.display.set_mode((W,H))
 
-Piece_Sprite_Sheet_Path = "Pieces.png"
+Piece_Sprite_Sheet_Path = "Chess-Engine\Pieces.png"
 Piece_Size = Field_Size
 
 Piece_Sprite_Sheet = pygame.image.load(Piece_Sprite_Sheet_Path)
@@ -28,7 +28,6 @@ def draw_board(board):
 
             if board.board[F_X][F_Y] == 0:
                 continue
-
             type = board.pieces[board.board[F_X][F_Y]-1].type 
             color = board.pieces[board.board[F_X][F_Y]-1].color
 
@@ -37,17 +36,23 @@ def draw_board(board):
 
             screen.blit(Piece_Image,(x,y))
 
-def handle_piece_move(x,y,board):
+def draw_move(moves):
+    for move in moves:
+        pygame.draw.circle(screen,(0,255,0),(move[0]*Field_Size+Field_Size/2,move[1]*Field_Size+Field_Size/2),10)
+
+def handle_piece_move(mouse_x,mouse_y,board,mouse_clicked):
     global picked_up_piece
-    index_x, index_y = int(x//Field_Size),int(y//Field_Size)
-    if picked_up_piece < 0: #there currently isnt a picked up piece
+    index_x, index_y = int(mouse_x//Field_Size),int(mouse_y//Field_Size)
+
+    if picked_up_piece < 0 and mouse_clicked: #there currently isnt a picked up piece
+        if board.board[index_x][index_y] == 0: return
         picked_up_piece = board.board[index_x][index_y]
-    else:
-        board.move(picked_up_piece,index_x,index_y) #attempts to move the piece 
-        if board.succes: #only if Engine returns succeses the piece is put down
-            print(picked_up_piece)
-            board.succes = False
-            picked_up_piece = -1
+    elif not mouse_clicked and picked_up_piece >= 0:
+        if board.move(picked_up_piece,index_x,index_y): #attempts to move the piece 
+            #only if Engine returns succeses the piece is put down
+            print(f"Put down piece: {picked_up_piece}")
+
+        picked_up_piece = -1
         
 
 def main():
@@ -66,10 +71,12 @@ def main():
                 mouse_pos = pygame.mouse.get_pos()
 
         draw_board(board)
+        if picked_up_piece >= 0: 
+            draw_move(board.move_gen(board.pieces[picked_up_piece-1]))
 
         if not mouse_clicked == last_mouse_state:
             last_mouse_state = mouse_clicked
-            handle_piece_move(mouse_pos[0],mouse_pos[1],board)
+            handle_piece_move(mouse_pos[0],mouse_pos[1],board,mouse_clicked)
 
         pygame.display.flip() 
         clock.tick(60)        
