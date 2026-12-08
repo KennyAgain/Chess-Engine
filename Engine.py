@@ -36,37 +36,45 @@ class Board:
                 return True
         return False
 
-    def rook_moves(self,piece):
-        rook_moves = []
-        for sign  in range(-1,2,2): #just flips the sign once
-            for dx in range(1,8):
-                if self.in_bounds(piece.x+dx*sign,piece.y):
-                    field_ahead = self.board[piece.x+dx*sign][piece.y]
-                    if field_ahead != 0: 
-                        if self.pieces[field_ahead-1].color != piece.color: #if the next piece is of the opposite color you can take but then the move is over
-                            rook_moves.append((piece.x+dx*sign,piece.y))
-                        break
-                    else:
-                        rook_moves.append((piece.x+dx*sign,piece.y))
 
-        for sign  in range(-1,2,2): #just flips the sign once
-            for dy in range(1,8):
-                if self.in_bounds(piece.x,piece.y+dy*sign):
-                    field_ahead = self.board[piece.x][piece.y+dy*sign]
-                    if field_ahead != 0: 
-                        if self.pieces[field_ahead-1].color != piece.color: #if the next piece is of the opposite color you can take but then the move is over
-                            rook_moves.append((piece.x,piece.y+dy*sign))
-                        break
-                    else:
-                        rook_moves.append((piece.x,piece.y+dy*sign))
+    def sliding_moves(self, piece):
+        sliding_moves = []
 
-        print(rook_moves)
-        return rook_moves
+        rook_dirs = [(1, 0),(-1, 0),(0, 1),(0, -1)]
+        bishop_dirs = [(1,1),(-1,1),(1,-1),(-1,-1)]
+
+        if piece.type == ROOK: directions = rook_dirs
+        elif piece.type == BISHOP: directions = bishop_dirs
+        elif piece.type == QUEEN: directions = rook_dirs + bishop_dirs
+
+        for dx, dy in directions:
+            for distance in range(1, 8):
+                x = piece.x + dx * distance
+                y = piece.y + dy * distance
+
+                if not self.in_bounds(x, y):
+                    break
+
+                field_ahead = self.board[x][y]
+
+                if field_ahead != 0:
+                    target_piece = self.pieces[field_ahead - 1]
+
+                    if target_piece.color != piece.color:
+                        sliding_moves.append((x, y))
+
+                    # Stop if there is any piece in the way
+                    break
+
+                sliding_moves.append((x, y))
+
+        return sliding_moves
+
 
     def move_gen(self,piece):
 
-        if piece.type == ROOK:
-            return self.rook_moves(piece)
+        if piece.type == ROOK or piece.type == BISHOP or piece.type == QUEEN:
+            return self.sliding_moves(piece)
         else:
             return (4,4)
 

@@ -6,7 +6,7 @@ W,H = 720,720
 Field_Size = W/8
 screen = pygame.display.set_mode((W,H))
 
-Piece_Sprite_Sheet_Path = "Chess-Engine\Pieces.png"
+Piece_Sprite_Sheet_Path = "Pieces.png"
 Piece_Size = Field_Size
 
 Piece_Sprite_Sheet = pygame.image.load(Piece_Sprite_Sheet_Path)
