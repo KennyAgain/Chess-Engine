@@ -37,6 +37,41 @@ class Board:
         return False
 
 
+    def pawn_moves(self, piece):
+        pawn_moves = []
+
+        directions = [-1,1,0]
+
+        dir_y = 1 if piece.color == WHITE else -1
+        if not piece.double_step and (piece.y == 1 or piece.y == 6):
+            for dy in range(1,3):
+                x,y = piece.x, piece.y + dy*dir_y
+                if self.in_bounds(x,y):
+                    field_ahead = self.board[x][y]
+                    if field_ahead != 0:
+                        target_piece = self.pieces[field_ahead - 1]
+
+                        if target_piece.color != piece.color:
+                            pawn_moves.append((x, y))
+                    
+                        break
+                    pawn_moves.append((x,y))
+
+        for dx in directions:
+            x,y = piece.x + dx , piece.y + dir_y
+            if self.in_bounds(x,y):
+                field_ahead = self.board[x][y]
+                if field_ahead != 0:
+                    if dx != 0:
+                        target_piece = self.pieces[field_ahead - 1]
+
+                        if target_piece.color != piece.color:
+                            pawn_moves.append((x,y))
+                elif dx == 0:
+                    pawn_moves.append((x,y))
+                    
+        return pawn_moves
+
     def sliding_moves(self, piece):
         sliding_moves = []
 
@@ -75,8 +110,8 @@ class Board:
 
         if piece.type == ROOK or piece.type == BISHOP or piece.type == QUEEN:
             return self.sliding_moves(piece)
-        else:
-            return (4,4)
+        elif piece.type == PAWN:
+            return self.pawn_moves(piece)
 
 
 
@@ -89,6 +124,8 @@ class Board:
         org_x,org_y = piece.x,piece.y
         if not org_x == x or not org_y == y: #sanity check that piece is acctually moved
             if self.valid_move(piece,x,y):
+                if piece.type == PAWN:
+                    if org_y + 2 == y or org_y - 2 == y: piece.double_step = True; print("Double Step")
                 self.board[org_x][org_y] = 0
                 if self.board[x][y] != 0:
                     self.pieces[self.board[x][y]-1].captured = True
