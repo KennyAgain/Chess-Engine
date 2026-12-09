@@ -10,6 +10,7 @@ PAWN = 6
 #Define colour
 WHITE = 0
 BLACK = 1
+ALL = 2
 
 class Piece:
 
@@ -149,7 +150,35 @@ class Board:
         elif piece.type == KNIGHT:
             return self.knight_moves(piece)
 
+        return [(0,0)]
 
+    def attacked_squares(self,color=ALL):
+        attacked_squares = []
+
+        for piece in self.pieces:
+            if piece.color == color or color == ALL and not piece.captured:
+                attacked_squares += self.move_gen(piece)
+        return attacked_squares
+
+    def opposite_color(self,color):
+        if color == WHITE:
+            return BLACK
+        else:
+            return WHITE
+
+    def in_check(self,color):
+        #returns true if the king of chosen color is in an attacked square by any piece
+        attacked_squares = self.attacked_squares(self.opposite_color(color))
+        king = None
+
+        for piece in self.pieces:
+            if piece.type == KING and piece.color == color: king = piece
+
+        if not king is None:
+            if (king.x,king.y) in attacked_squares:
+                return True
+
+        return False
 
     def valid_move(self,piece,x,y):
         return (x,y) in self.move_gen(piece)

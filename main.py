@@ -42,9 +42,13 @@ def draw_board(board,picked_piece,mouse_x,mouse_y):
     if picked_piece_image != 0:
         screen.blit(picked_piece_image,(picked_x,picked_y)) #draw picked piece at the end to ensure its above everything else
 
-def draw_move(moves):
+def draw_move(moves=[],other=[]):
     for move in moves:
         pygame.draw.circle(screen,(0,255,0),(move[0]*Field_Size+Field_Size/2,move[1]*Field_Size+Field_Size/2),10)
+    for field in other:
+        print("FIELD")
+        print(field)
+        pygame.draw.circle(screen,(255,0,0),(field[0]*Field_Size+Field_Size/2,field[1]*Field_Size+Field_Size/2),6)
 
 def handle_piece_move(mouse_x,mouse_y,board,mouse_clicked):
     global picked_up_piece
@@ -79,6 +83,11 @@ def main():
         draw_board(board,picked_up_piece,mouse_pos[0],mouse_pos[1])
         if picked_up_piece >= 0: 
             draw_move(board.move_gen(board.pieces[picked_up_piece-1]))
+
+        draw_move(other=board.attacked_squares(Engine.BLACK)) #shows square that black attacks
+
+
+        if board.in_check(Engine.WHITE): print("WHITE CHECK")
 
         if not mouse_clicked == last_mouse_state:
             last_mouse_state = mouse_clicked
