@@ -37,40 +37,54 @@ class Board:
         return False
 
 
+
     def pawn_moves(self, piece):
         pawn_moves = []
-
-        directions = [-1,1,0]
-
+    
         dir_y = 1 if piece.color == WHITE else -1
-        if not piece.double_step and (piece.y == 1 or piece.y == 6):
-            for dy in range(1,3):
-                x,y = piece.x, piece.y + dy*dir_y
-                if self.in_bounds(x,y):
-                    field_ahead = self.board[x][y]
-                    if field_ahead != 0:
-                        target_piece = self.pieces[field_ahead - 1]
-
-                        if target_piece.color != piece.color:
-                            pawn_moves.append((x, y))
-                    
-                        break
-                    pawn_moves.append((x,y))
-
-        for dx in directions:
-            x,y = piece.x + dx , piece.y + dir_y
-            if self.in_bounds(x,y):
-                field_ahead = self.board[x][y]
-                if field_ahead != 0:
-                    if dx != 0:
-                        target_piece = self.pieces[field_ahead - 1]
-
-                        if target_piece.color != piece.color:
-                            pawn_moves.append((x,y))
-                elif dx == 0:
-                    pawn_moves.append((x,y))
-                    
+        start_row = 1 if piece.color == WHITE else 6
+        promotion_row = 7 if piece.color == WHITE else 0
+    
+        # 1. Forward movement (one square)
+        x = piece.x
+        y = piece.y + dir_y
+    
+        if self.in_bounds(x, y) and self.board[x][y] == 0:
+            pawn_moves.append((x, y))
+    
+            # 2. Double-step movement (only from starting row)
+            double_y = piece.y + 2 * dir_y
+    
+            if piece.y == start_row and self.board[x][double_y] == 0:
+                pawn_moves.append((x, double_y))
+    
+        # 3. Diagonal captures and en passant
+        for dx in [-1, 1]:
+            x = piece.x + dx
+            y = piece.y + dir_y
+    
+            if not self.in_bounds(x, y):
+                continue
+            
+            field_ahead = self.board[x][y]
+    
+            # Normal capture
+            if field_ahead != 0:
+                target_piece = self.pieces[field_ahead - 1]
+    
+                if target_piece.color != piece.color:
+                    pawn_moves.append((x, y))
+    
+            # En passant
+            elif getattr(self, "en_passant_target", None) == (x, y):
+                pawn_moves.append((x, y))
+    
+        # 4. Promotion
+        # Promotion is handled when the move is actually executed,
+        # not during move generation.
+    
         return pawn_moves
+
 
     def sliding_moves(self, piece):
         sliding_moves = []
