@@ -19,7 +19,8 @@ clock = pygame.time.Clock()
 
 picked_up_piece = -1 #the index of the current picked up piece in the board.piceces array
 
-def draw_board(board):
+def draw_board(board,picked_piece,mouse_x,mouse_y):
+    picked_piece_image,picked_x,picked_y = 0,0,0
     for F_X in range(8):
         for F_Y in range(8):
             field_color = Green_1 if (F_X + F_Y) % 2 == 0 else Green_2
@@ -34,7 +35,12 @@ def draw_board(board):
             offset_x,offset_y = (type-1)*Field_Size,color*Field_Size #use the type as an index for offset in the sheet
             Piece_Image = Piece_Sprite_Sheet.subsurface((offset_x,offset_y,Field_Size,Field_Size))
 
+            if F_X == board.pieces[picked_piece-1].x and F_Y == board.pieces[picked_piece-1].y and picked_up_piece >= 0:
+                picked_piece_image,picked_x,picked_y = Piece_Image,mouse_x-Field_Size/2,mouse_y-Field_Size/2
+                continue
             screen.blit(Piece_Image,(x,y))
+    if picked_piece_image != 0:
+        screen.blit(picked_piece_image,(picked_x,picked_y)) #draw picked piece at the end to ensure its above everything else
 
 def draw_move(moves):
     for move in moves:
@@ -62,15 +68,15 @@ def main():
 
     while True:
         # Process player inputs.
+        mouse_pos = pygame.mouse.get_pos()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 raise SystemExit
             elif event.type == pygame.MOUSEBUTTONDOWN or event.type == pygame.MOUSEBUTTONUP:
                 mouse_clicked = pygame.mouse.get_pressed()[0]
-                mouse_pos = pygame.mouse.get_pos()
 
-        draw_board(board)
+        draw_board(board,picked_up_piece,mouse_pos[0],mouse_pos[1])
         if picked_up_piece >= 0: 
             draw_move(board.move_gen(board.pieces[picked_up_piece-1]))
 

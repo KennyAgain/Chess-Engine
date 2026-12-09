@@ -19,7 +19,7 @@ class Piece:
         self.color = color
         self.captured = False
         self.moved = False #usefull for casteling
-        self.double_step = False #for the enpasant rule for the pawn
+        self.double_step = False #wheter the pawn just moved two steps
 
 class Board:
 
@@ -45,7 +45,7 @@ class Board:
         start_row = 1 if piece.color == WHITE else 6
         promotion_row = 7 if piece.color == WHITE else 0
     
-        # 1. Forward movement (one square)
+        #Forward movement
         x = piece.x
         y = piece.y + dir_y
     
@@ -58,7 +58,7 @@ class Board:
             if piece.y == start_row and self.board[x][double_y] == 0:
                 pawn_moves.append((x, double_y))
     
-        # 3. Diagonal captures and en passant
+        #Diagonal captures and en passant
         for dx in [-1, 1]:
             x = piece.x + dx
             y = piece.y + dir_y
@@ -74,15 +74,12 @@ class Board:
     
                 if target_piece.color != piece.color:
                     pawn_moves.append((x, y))
+            else: #enpasnt check
+                opposing_piece = self.pieces[self.board[x][piece.y]-1]
+                if opposing_piece.type == PAWN and opposing_piece.double_step:
+                    pawn_moves.append((x,y))
     
-            # En passant
-            elif getattr(self, "en_passant_target", None) == (x, y):
-                pawn_moves.append((x, y))
-    
-        # 4. Promotion
-        # Promotion is handled when the move is actually executed,
-        # not during move generation.
-    
+
         return pawn_moves
 
 
@@ -138,13 +135,17 @@ class Board:
         org_x,org_y = piece.x,piece.y
         if not org_x == x or not org_y == y: #sanity check that piece is acctually moved
             if self.valid_move(piece,x,y):
-                if piece.type == PAWN:
+                #if a move is made every pawn gets its double step falg removed
+                for check_piece in self.pieces:
+                    if piece.type == PAWN: check_piece.double_step = False
+                if piece.type == PAWN: #if a pawn makes a double step it gets the double step flag
                     if org_y + 2 == y or org_y - 2 == y: piece.double_step = True; print("Double Step")
                 self.board[org_x][org_y] = 0
                 if self.board[x][y] != 0:
                     self.pieces[self.board[x][y]-1].captured = True
                 self.board[x][y] = piece_index
                 piece.x = x; piece.y = y
+                piece.moved = True
 
                 return True
         return False
