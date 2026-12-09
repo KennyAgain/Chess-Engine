@@ -36,7 +36,30 @@ class Board:
                 return True
         return False
 
+    def knight_moves(self, piece):
+        knight_moves = []
 
+        directions = [(1,2),(-1,2),(1,-2),(-1,-2),(2,1),(-2,1),(2,-1),(-2,-1)]
+
+        for dx,dy in directions:
+            x,y = piece.x + dx, piece.y +dy
+
+            if not self.in_bounds(x, y):
+                continue
+
+            field_ahead = self.board[x][y]
+
+            if field_ahead != 0:
+                target_piece = self.pieces[field_ahead - 1]
+
+                if target_piece.color != piece.color:
+                    knight_moves.append((x, y))
+                    
+                # Stop if there is any piece in the way
+                continue
+            knight_moves.append((x,y))
+        return knight_moves
+                
 
     def pawn_moves(self, piece):
         pawn_moves = []
@@ -123,6 +146,8 @@ class Board:
             return self.sliding_moves(piece)
         elif piece.type == PAWN:
             return self.pawn_moves(piece)
+        elif piece.type == KNIGHT:
+            return self.knight_moves(piece)
 
 
 
